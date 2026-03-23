@@ -1,0 +1,309 @@
+﻿<!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Requests • Travel Mate</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+/* ---------- GLOBAL ---------- */
+body{
+    font-family: 'Segoe UI', sans-serif;
+    background:#f6f8fb;
+    margin:0;
+}
+
+/* ---------- NAVBAR ---------- */
+nav {
+            background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        nav .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-menu {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+        
+        .nav-menu a {
+            text-decoration: none;
+            color: #666;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 0;
+        }
+        
+        .nav-menu a:hover {
+            color: #667eea;
+        }
+        
+        .nav-menu a.active {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .nav-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 8px 15px;
+            border-radius: 25px;
+            transition: all 0.3s;
+        }
+        
+        .user-profile:hover {
+            background: #f0f0f0;
+        }
+        
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .logout-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+        }
+        
+/* ---------- PAGE ---------- */
+.container{
+    max-width:900px;
+    margin:40px auto;
+    padding:0 15px;
+}
+
+h2{
+    margin-bottom:25px;
+    font-weight:700;
+}
+
+/* ---------- REQUEST CARD ---------- */
+.request-card{
+    background:white;
+    display:flex;
+    align-items:center;
+    padding:15px;
+    border-radius:14px;
+    margin-bottom:15px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.08);
+    transition:0.3s;
+}
+
+.request-card:hover{
+    transform:translateY(-3px);
+}
+
+/* ---------- AVATAR ---------- */
+.avatar{
+    width:65px;
+    height:65px;
+    border-radius:50%;
+    object-fit:cover;
+    margin-right:15px;
+    border:3px solid #667eea;
+}
+
+/* ---------- INFO ---------- */
+.info{
+    flex:1;
+}
+
+.info h4{
+    margin:0;
+    font-size:18px;
+}
+
+.info p{
+    margin:6px 0 0;
+    font-size:14px;
+    color:#666;
+}
+
+/* ---------- ACTIONS ---------- */
+.actions{
+    display:flex;
+    gap:10px;
+}
+
+.btn{
+    border:none;
+    padding:8px 16px;
+    border-radius:20px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.accept{
+    background:#667eea;
+    color:white;
+}
+
+.reject{
+    background:#eee;
+    color:#444;
+}
+
+.btn:hover{
+    opacity:0.9;
+}
+
+/* ---------- EMPTY ---------- */
+.empty{
+    text-align:center;
+    padding:80px 20px;
+    color:#777;
+}
+
+.empty i{
+    font-size:60px;
+    margin-bottom:15px;
+    color:#bbb;
+}
+body { font-family: Arial; background:#f5f7fb; padding:30px }
+        .box { background:white; padding:20px; border-radius:12px; margin-bottom:30px }
+        .card { display:flex; align-items:center; gap:15px; margin-bottom:15px }
+        img { width:55px; height:55px; border-radius:50% }
+        button { padding:6px 14px; border:none; border-radius:20px; cursor:pointer }
+        .accept { background:#4CAF50; color:white }
+        .reject { background:#f44336; color:white }
+        .send { background:#667eea; color:white }
+
+</style>
+</head>
+
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<nav>
+        <div class="container">
+            <a href="/" class="logo">
+                <i class="fas fa-paper-plane" style="transform:rotate(-30deg);"></i> Travel<span style="color:#764ba2;">Mate</span>
+            </a>
+            
+            <ul class="nav-menu">
+                <li><a href="/home" class="active"><i class="fas fa-home"></i>Home</a></li>
+                <li><a href="/plan-trip"><i class="fas fa-map"></i>Plan Trip</a></li>
+                <li><a href="/discover_companions"><i class="fas fa-users"></i>Companions</a></li>
+                <li><a href="/profile"><i class="fas fa-user"></i>Profile</a></li>
+                <li><a href="/sos"><i class="fas fa-phone"></i>SOS</a></li>
+            </ul>
+            
+            <div class="nav-right">
+                <div class="user-profile">
+                    <div class="user-avatar">{{ current_user.name[0] if current_user else 'U' }}</div>
+                    <span>{{ current_user.name if current_user else 'User' }}</span>
+                </div>
+                <form method="POST" action="/logout" style="display: inline;">
+                    <button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+   
+<h2>Incoming Requests</h2>
+<div class="box">
+    {% if incoming %}
+        {% for r in incoming %}
+        <div class="card">
+            <img src="/static/uploads/{{ r.sender_pic }}">
+            <div style="flex:1">
+                <b>{{ r.sender_name }}</b><br>
+                <small>{{ r.message }}</small>
+            </div>
+            <button class="accept" onclick="respond('{{ r.request_id }}','accept')">Accept</button>
+            <button class="reject" onclick="respond('{{ r.request_id }}','reject')">Reject</button>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p>No incoming requests</p>
+    {% endif %}
+</div>
+
+<h2>Find Companions</h2>
+<div class="box">
+    {% for u in unmatched %}
+    <div class="card">
+        <img src="/static/uploads/{{ u.profile_pic }}">
+        <div style="flex:1">
+            <b>{{ u.name }}</b>
+        </div>
+        <button class="send" onclick="sendRequest('{{ u._id }}')">Send Request</button>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+function respond(id, action){
+    fetch("/respond-companion-request",{
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body:JSON.stringify({ request_id:id, action:action })
+    }).then(()=>location.reload());
+}
+
+function sendRequest(uid){
+    fetch("/send-companion-request",{
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body:JSON.stringify({ receiver_id:uid, message:"Hey! Let’s travel together 😊" })
+    }).then(()=>location.reload());
+}
+</script>
+
+</body>
+</html>

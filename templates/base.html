@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Travel Mate{% endblock %}</title>
+
+    <!-- PWA Setup -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#6C63FF">
+    <link rel="apple-touch-icon" href="/static/travel_mate_app_icon.png">
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(reg => console.log('Service Worker registered!'))
+                    .catch(err => console.log('Service Worker registration failed:', err));
+            });
+        }
+
+        // --- MOBILE HAPTICS & VIBRATION HELPERS ---
+        function hapticFeedback(pattern = [50]) {
+            if ('vibrate' in navigator) {
+                navigator.vibrate(pattern);
+            }
+        }
+
+        // Add vibration to all main navigation links
+        document.addEventListener('DOMContentLoaded', () => {
+            const navLinks = document.querySelectorAll('.navbar a, .nav-menu a, .btn, .action-btn, .card');
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => hapticFeedback(30));
+            });
+        });
+    </script>
+
+    <!-- GLOBAL STYLES (Matches your other pages) -->
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8fafc;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            width: 100%;
+            background: #6C63FF;
+            color: white;
+            padding: 12px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        .navbar .brand {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .navbar a {
+            color: white;
+            margin-left: 18px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .navbar a:hover {
+            opacity: 0.85;
+        }
+
+        /* MAIN CONTENT WRAPPER */
+        .content-wrapper {
+            padding: 22px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- 🔵 NAVIGATION BAR (Same as other pages) -->
+<div class="navbar">
+    <div class="brand"><i class="fas fa-paper-plane" style="transform:rotate(-30deg); margin-right:8px;"></i>Travel<span style="color:#764ba2;">Mate</span></div>
+    <div>
+        <a href="/home">Home</a>
+        <a href="/plan-trip">Plan Trip</a>
+        <a href="/companions">Companions</a>
+        <a href="/my-chats">Chats</a>
+        <a href="/logout">Logout</a>
+    </div>
+</div>
+
+
+<!-- 🔥 PAGE CONTENT -->
+<div class="content-wrapper">
+    {% block content %}
+    {% endblock %}
+</div>
+
+</body>
+</html>

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Trip Itinerary</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+
+    <style>
+        :root {
+            --primary: #208081;
+            --primary-light: #32b8c6;
+            --bg-light: #f8f9fa;
+            --text-dark: #1a1a1a;
+            --text-light: #666;
+            --border: #e0e0e0;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 { font-size: 2.5em; }
+
+        .content { padding: 30px; }
+
+        .summary {
+            background: var(--bg-light);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 5px solid var(--primary);
+        }
+
+        .summary-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .interest-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+        .tag {
+            background: var(--primary);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+        }
+
+        .day-container {
+            margin-bottom: 25px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .day-header {
+            background: var(--primary);
+            color: white;
+            padding: 15px 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .day-title { font-size: 1.2em; font-weight: bold; }
+        .day-toggle { font-size: 1.5em; transition: 0.3s; }
+        .expanded .day-toggle { transform: rotate(180deg); }
+
+        .day-activities { display: none; padding: 20px; }
+        .day-activities.show { display: block; }
+
+        .activity {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 5px solid var(--primary);
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .place-name { font-weight: bold; font-size: 1.1em; }
+        .description { color: var(--text-light); margin-top: 5px; }
+.header {
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+}
+.activity {
+    transition: 0.3s ease;
+}
+
+.activity:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+.day-header {
+    background: linear-gradient(135deg, #208081, #32b8c6);
+    font-size: 1.1em;
+    letter-spacing: 0.5px;
+}
+
+.day-activities { display: none; }
+.day-activities {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+}
+
+.day-activities.show {
+    max-height: 2000px;
+}
+
+        .time-slot {
+            background: var(--primary);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            display: inline-block;
+            margin-bottom: 6px;
+            font-size: 0.85em;
+        }
+
+        .loading, .error {
+            padding: 25px;
+            text-align: center;
+            font-size: 1.2em;
+        }
+
+        .error {
+            background: #fee;
+            border-left: 5px solid var(--danger);
+            color: var(--danger);
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🗺️ Your Adventure Awaits!</h1>
+        <p>Personalized Itinerary</p>
+    </div>
+    <div id="content" class="content">
+    <div style="display:flex; justify-content:flex-end; gap:12px; margin-bottom:15px; flex-wrap:wrap;">
+        <button onclick="saveItinerary()" id="saveBtn"
+            style="
+                background:#667eea;
+                color:white;
+                padding:10px 18px;
+                border:none;
+                border-radius:8px;
+                cursor:pointer;
+                font-weight:600;
+                transition:0.3s;">
+            💾 Save Itinerary
+        </button>
+        <button onclick="downloadPDF()" 
+            style="
+                background:#208081;
+                color:white;
+                padding:10px 18px;
+                border:none;
+                border-radius:8px;
+                cursor:pointer;
+                font-weight:600;
+                transition:0.3s;">
+            📄 Download PDF
+        </button>
+        <button onclick="window.location.href='/home'" 
+            style="
+                background:#ff6b6b;
+                color:white;
+                padding:10px 18px;
+                border:none;
+                border-radius:8px;
+                cursor:pointer;
+                font-weight:600;
+                transition:0.3s;">
+            🏠 Return to Home
+        </button>
+    </div>
+
+    <div id="itineraryContent">
+        <div class="loading">⏳ Loading your itinerary...</div>
+    </div>
+
+</div>
+
+
+    </div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    loadItinerary();
+});
+
+function loadItinerary() {
+
+    const itineraryText = sessionStorage.getItem("generatedItinerary");
+    if (!itineraryText) {
+        document.getElementById("itineraryContent").innerHTML = `
+            <div class="error">
+                <h3>⚠️ No Itinerary Found</h3>
+                <p>Please go back and generate a trip.</p>
+                <button onclick="window.location.href='/plan-trip'" style="margin-top:15px; padding:8px 15px; background:var(--primary); color:white; border:none; border-radius:5px; cursor:pointer;">Back to Planning</button>
+            </div>`;
+        return;
+    }
+
+    renderItinerary(itineraryText);
+}
+
+async function saveItinerary() {
+    const btn = document.getElementById("saveBtn");
+    btn.disabled = true;
+    btn.innerText = "Saving...";
+    
+    const itineraryText = sessionStorage.getItem("generatedItinerary");
+    const tripData = JSON.parse(sessionStorage.getItem('tripData') || "{}");
+    
+    try {
+        const response = await fetch('/save-generated-itinerary', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                itinerary_text: itineraryText,
+                destination: tripData.destination || "Saved Itinerary",
+                days: tripData.days || 1,
+                interests: []
+            })
+        });
+        const res = await response.json();
+        if (res.success) {
+            btn.innerText = "✅ Saved Successfully!";
+            btn.style.background = "#22c55e";
+        } else {
+            alert("Failed to save: " + res.error);
+            btn.innerText = "💾 Save Itinerary";
+            btn.disabled = false;
+        }
+    } catch(err) {
+        alert("Network error.");
+        btn.innerText = "💾 Save Itinerary";
+        btn.disabled = false;
+    }
+}
+
+function renderItinerary(itineraryText) {
+    const tripData = JSON.parse(sessionStorage.getItem("tripData") || "{}");
+    const itineraryContentDiv = document.getElementById("itineraryContent");
+
+    let html = `
+        <div class="summary">
+            <div class="summary-title">📋 Trip Summary</div>
+            <div><strong>Destination:</strong> ${tripData.destination || "N/A"}</div>
+            <div><strong>Days:</strong> ${tripData.days || "N/A"}</div>
+        </div>
+    `;
+
+    // Split itinerary into Day sections safely
+    const daySections = itineraryText.match(/Day\s*\d+[\s\S]*?(?=Day\s*\d+|$)/gi);
+
+    if (!daySections) {
+        html += `
+            <div style="white-space:pre-wrap; margin-top:20px;">
+                ${formatText(itineraryText)}
+            </div>
+        `;
+        itineraryContentDiv.innerHTML = html;
+        return;
+    }
+
+    daySections.forEach((section, index) => {
+
+        const morning = extractSection(section, "Morning");
+        const afternoon = extractSection(section, "Afternoon");
+        const evening = extractSection(section, "Evening");
+
+        html += `
+        <div class="day-container">
+            <div class="day-header">
+                <div class="day-title">📅 Day ${index + 1}</div>
+                <div class="day-toggle">▼</div>
+            </div>
+
+            <div class="day-activities">
+
+                <div class="activity">
+                    <div class="time-slot">Morning</div>
+                    <div class="description">${morning}</div>
+                </div>
+
+                <div class="activity">
+                    <div class="time-slot">Afternoon</div>
+                    <div class="description">${afternoon}</div>
+                </div>
+
+                <div class="activity">
+                    <div class="time-slot">Evening</div>
+                    <div class="description">${evening}</div>
+                </div>
+
+            </div>
+        </div>
+        `;
+    });
+
+    itineraryContentDiv.innerHTML = html;
+
+    // Toggle collapse
+    document.querySelectorAll(".day-header").forEach(header => {
+        header.addEventListener("click", function () {
+            const activities = this.nextElementSibling;
+            activities.classList.toggle("show");
+            this.classList.toggle("expanded");
+        });
+    });
+}
+
+
+// Extract Morning/Afternoon/Evening safely
+function extractSection(text, keyword) {
+
+    const regex = new RegExp(
+        `${keyword}[\\s\\S]*?(?=Morning|Afternoon|Evening|$)`,
+        "i"
+    );
+
+    const match = text.match(regex);
+
+    return match ? formatText(match[0].replace(keyword, "").trim()) : "Not specified";
+}
+
+
+// Clean markdown formatting
+function formatText(text) {
+    return text
+        .replace(/#{1,6}\s*/g, "")        // remove ### headings
+        .replace(/\*\*(.*?)\*\*/g, "$1")  // remove bold **
+        .replace(/\*(.*?)\*/g, "$1")      // remove single *
+        .replace(/•/g, "")                // remove bullet dots
+        .replace(/`/g, "")                // remove backticks
+        .replace(/\n/g, "<br>")
+        .trim();
+}
+
+
+// PDF download with page break handling
+async function downloadPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const itineraryText = sessionStorage.getItem("generatedItinerary");
+    const tripData = JSON.parse(sessionStorage.getItem("tripData") || "{}");
+
+    if (!itineraryText) {
+        alert("No itinerary found!");
+        return;
+    }
+
+    let y = 20;
+    const lineHeight = 7;
+    const pageHeight = doc.internal.pageSize.height;
+    const margin = 15;
+
+    doc.setFontSize(18);
+    doc.text("Travel Itinerary", margin, y);
+    y += 10;
+
+    doc.setFontSize(12);
+    doc.text(`Destination: ${tripData.destination || ""}`, margin, y);
+    y += 7;
+    doc.text(`Days: ${tripData.days || ""}`, margin, y);
+    y += 10;
+
+    const cleanedText = formatText(itineraryText).replace(/<br>/g, "\n");
+    const lines = doc.splitTextToSize(cleanedText, 180);
+
+    lines.forEach(line => {
+        if (y + lineHeight > pageHeight - 10) {
+            doc.addPage();
+            y = 20;
+        }
+        doc.text(line, margin, y);
+        y += lineHeight;
+    });
+
+    doc.save(`${tripData.destination || "Trip"}_Itinerary.pdf`);
+}
+</script>
+
+
+
+
+
+</body>
+</html>

@@ -1,0 +1,483 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Mate Companions</title>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #f6f8fb;
+            margin: 0;
+            padding: 0;
+        }
+         /* ===== NAVBAR ===== */
+        nav {
+            background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        
+        nav .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-menu {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+        
+        .nav-menu a {
+            text-decoration: none;
+            color: #666;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-menu a:hover, .nav-menu a.active {
+            color: #667eea;
+        }
+        
+        .nav-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        /* ===== GRID LAYOUT ===== */
+        .container-wide {
+            max-width: 1280px;
+            margin: 25px auto;
+            padding: 0 16px 120px;
+            display: grid;
+            grid-template-columns: 270px 1fr 320px;
+            gap: 25px;
+        }
+
+        /* ===== LEFT MINI PROFILE (Sticky) ===== */
+        .left-card {
+            background: white;
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+            position: sticky;
+            top: 85px;
+            height: fit-content;
+            text-align: center;
+        }
+
+        .avatar-wrap {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto;
+            border-radius: 50%;
+            padding: 5px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid white;
+        }
+
+        .stats-row {
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat strong {
+            font-size: 20px;
+        }
+
+        .stat .small {
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* ===== CENTER FEED ===== */
+        .center-col {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .composer {
+            background: white;
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+        }
+
+        .composer textarea {
+            width: 100%;
+            min-height: 80px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .composer .row {
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .post-btn {
+            background: linear-gradient(135deg,#667eea,#764ba2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* ===== FEED POST ===== */
+        .post {
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+            overflow: hidden;
+        }
+
+        .post-head {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            gap: 12px;
+        }
+
+        .post-head img {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .post-media img, .post-media video {
+            width: 100%;
+            height: auto;
+        }
+
+        .post-body {
+            padding: 12px;
+            font-size: 14px;
+        }
+
+        .post-actions {
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .like {
+            cursor: pointer;
+            font-size: 22px;
+        }
+
+        .like.liked {
+            color: #e63946;
+        }
+
+        /* ===== RIGHT MATCHES (Sticky + Scrollable) ===== */
+        .right-card {
+            background: white;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+            position: sticky;
+            top: 85px;
+            max-height: calc(100vh - 120px);
+            overflow-y: auto;
+        }
+
+        .match-line {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            gap: 10px;
+        }
+
+        .match-line img {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .msg-btn {
+            margin-left: auto;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: none;
+            background: linear-gradient(135deg,#667eea,#764ba2);
+            color: white;
+            cursor: pointer;
+        }
+
+        .req-btn {
+            margin-left: auto;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid #667eea;
+            background: white;
+            color: #667eea;
+            cursor: pointer;
+        }
+
+                
+        .logout-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+        }
+        
+
+        /* ===== BOTTOM FLOATING FOOTER ===== */
+        .footer-float {
+            position: fixed;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 10px 20px;
+            border-radius: 999px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            display: flex;
+            gap: 20px;
+            z-index: 1000;
+        }
+
+        .footer-float a {
+            text-decoration: none;
+            color: #444;
+            text-align: center;
+            font-size: 13px;
+        }
+
+    </style>
+</head>
+<body>
+<nav>
+        <div class="container">
+            <a href="/" class="logo">
+                <i class="fas fa-paper-plane" style="transform:rotate(-30deg);"></i> Travel<span style="color:#764ba2;">Mate</span>
+            </a>
+            
+            <ul class="nav-menu">
+                <li><a href="/home" ><i class="fas fa-home"></i>Home</a></li>
+                <li><a href="/plan-trip"><i class="fas fa-map"></i>Plan Trip</a></li>
+                <li><a href="/discover_companions" class="active"><i class="fas fa-users"></i>Companions</a></li>
+                <li><a href="/profile"><i class="fas fa-user"></i>Profile</a></li>
+                <li><a href="/sos"><i class="fas fa-phone"></i>SOS</a></li>
+            </ul>
+            
+            <div class="nav-right">
+                <form method="POST" action="/logout" style="display: inline;">
+                    <button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-wide">
+
+        <!-- LEFT MINI PROFILE -->
+        <aside class="left-card">
+            {% set p = current_user.profile_pic.split('/')[-1] %}
+            <div class="avatar-wrap">
+                <img class="avatar" src="{{ url_for('static', filename='uploads/' ~ p) }}">
+            </div>
+
+            <h3>{{ current_user.name }}</h3>
+            <p>{{ current_user.bio }}</p>
+
+            <div class="stats-row">
+                <div class="stat">
+                    <strong>{{ match_count }}</strong>
+                    <div class="small">Matches</div>
+                </div>
+                <div class="stat">
+                    <strong>{{ request_count }}</strong>
+                    <div class="small">Requests</div>
+                </div>
+                <div class="stat">
+                    <strong>{{ trip_count }}</strong>
+                    <div class="small">Trips</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CENTER FEED -->
+        <main class="center-col">
+
+            <!-- POST COMPOSER -->
+            <section class="composer">
+                <form id="composerForm" enctype="multipart/form-data">
+                    <textarea name="caption" id="composerText" placeholder="What's your travel mood today?"></textarea>
+
+                    <div class="row">
+                        <input id="composerFile" name="media" type="file" style="display:none">
+                        <button type="button" class="post-btn" onclick="document.getElementById('composerFile').click()">Attach</button>
+                        <button type="submit" class="post-btn">Post</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- FEED POSTS -->
+            {% for p in posts %}
+            <article class="post">
+                <div class="post-head">
+                    {% set op = p.owner_pic %}
+                    <img src="{{ url_for('static', filename='uploads/' ~ op) }}">
+                    <div>
+                        <strong>{{ p.owner_name }}</strong><br>
+                        <small>{{ p.created_at }}</small>
+                    </div>
+                </div>
+
+                {% if p.media %}
+                    <div class="post-media">
+                        {% if p.media.endswith('.mp4') %}
+                            <video controls src="{{ url_for('static', filename='uploads/posts/' ~ p.media) }}"></video>
+                        {% else %}
+                            <img src="{{ url_for('static', filename='uploads/posts/' ~ p.media) }}">
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <div class="post-body">{{ p.caption }}</div>
+
+                <div class="post-actions">
+                    <span class="like {% if current_user._id in p.likes %}liked{% endif %}"
+                        onclick="toggleLike('{{ p._id }}', this)">❤️</span>
+                    <span>{{ p.likes_count }} likes</span>
+                </div>
+
+            </article>
+            {% endfor %}
+        </main>
+
+        <!-- RIGHT MATCHES -->
+        <aside class="right-card">
+            <h3>Matched Companions</h3>
+            {% for u in matched_companions %}
+            <div class="match-line">
+                {% set pp = u.profile_pic.split('/')[-1] %}
+                <img src="{{ url_for('static', filename='uploads/' ~ pp) }}">
+                <div>
+                    <strong>{{ u.name }}</strong><br>
+                    <small>{{ u.match_score }}%</small>
+                    <br>
+        <a href="/companion/{{ u._id }}"
+           style="font-size:12px;color:#667eea;text-decoration:none;font-weight:600;">
+           View Profile
+        </a>
+                </div>
+
+                <button class="msg-btn" onclick="location.href='/chat/{{ u._id }}'">Message</button>
+            </div>
+            {% endfor %}
+        </aside>
+
+    </div>
+
+    <!-- FOOTER FLOAT -->
+    <div class="footer-float">
+        <a href="/my-chats">💬<br>Chats</a>
+        <a href="/discover_companions">👥<br>Companions</a>
+        <a href="/requests">📩<br>Requests</a>
+
+        <a href="#" onclick="document.getElementById('composerText').focus()">➕<br>Add</a>
+        <a href="/home">🏠<br>Home</a>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script>
+        // ------- POST CREATION -------
+        document.getElementById("composerForm").addEventListener("submit", function(e){
+            e.preventDefault();
+            const fd = new FormData(this);
+
+            fetch("/create-post", {
+                method: "POST",
+                body: fd
+            })
+            .then(r => r.json())
+            .then(d => {
+                if(d.success){
+                    alert("Posted!");
+                    location.reload();
+                } else {
+                    alert("Error posting.");
+                }
+            });
+        });
+
+        // ------- LIKE FUNCTION -------
+        function toggleLike(id, el){
+            fetch("/like-post", {
+                method:"POST",
+                headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({post_id:id})
+            })
+            .then(r=>r.json())
+            .then(d=>{
+                if(d.liked){
+                    el.classList.add("liked");
+                } else {
+                    el.classList.remove("liked");
+                }
+                el.nextElementSibling.textContent = d.likes_count + " likes";
+            });
+        }
+    </script>
+
+</body>
+</html>

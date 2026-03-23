@@ -1,0 +1,198 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Your Chats - Travel Mate</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#f5f7fa,#eef1ff);
+    margin: 0;
+}
+
+/* ===== NAVBAR ===== */
+nav {
+    background: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+nav .container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 0 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 70px;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 700;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.nav-menu {
+    display: flex;
+    gap: 30px;
+    list-style: none;
+}
+
+.nav-menu a {
+    text-decoration: none;
+    color: #666;
+    font-weight: 500;
+}
+
+.nav-menu a:hover {
+    color: #667eea;
+}
+
+/* ===== CHAT CONTAINER ===== */
+.chat-container {
+    max-width: 900px;
+    margin: 40px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 12px 30px rgba(102,126,234,0.15);
+}
+
+.chat-title {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #333;
+}
+
+/* ===== CHAT CARD ===== */
+.chat-item {
+    display: flex;
+    align-items: center;
+    padding: 14px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid #f0f0f0;
+}
+
+.chat-item:hover {
+    background: linear-gradient(135deg,#eef1ff,#f7f9ff);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(102,126,234,0.2);
+}
+
+/* Avatar */
+.chat-item img {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 14px;
+    border: 3px solid #667eea;
+}
+
+/* Info */
+.chat-info {
+    flex: 1;
+}
+
+.chat-name {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #333;
+}
+
+.chat-last {
+    font-size: 13px;
+    color: #888;
+}
+
+/* Unread badge */
+.chat-unread {
+    background: #ef4444;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+/* Empty */
+.empty {
+    text-align: center;
+    padding: 50px 0;
+    color: #777;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav>
+    <div class="container">
+        <div class="logo">
+            <i class="fas fa-paper-plane" style="transform:rotate(-30deg);"></i> Travel<span style="color:#764ba2;">Mate</span>
+        </div>
+
+        <ul class="nav-menu">
+            <li><a href="/home"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="/plan-trip"><i class="fas fa-map"></i> Plan Trip</a></li>
+            <li><a href="/discover_companions"><i class="fas fa-users"></i> Companions</a></li>
+            <li><a href="/profile"><i class="fas fa-user"></i> Profile</a></li>
+            <li><a href="/sos"><i class="fas fa-phone"></i> SOS</a></li>
+        </ul>
+    </div>
+</nav>
+
+<!-- CHAT LIST -->
+<div class="chat-container">
+
+    <div class="chat-title">
+        💬 Your Conversations
+    </div>
+
+    {% if chats %}
+        {% for c in chats %}
+        <div class="chat-item" onclick="window.location.href='/chat/{{ c.user_id }}'">
+            <img src="/static/uploads/{{ c.profile_pic }}" alt="avatar">
+
+            <div class="chat-info">
+                <div class="chat-name">{{ c.name }}</div>
+
+                {% if c.unread > 0 %}
+                    <span class="chat-unread">
+                        {{ c.unread }} new message{{ 's' if c.unread > 1 else '' }}
+                    </span>
+                {% else %}
+                    <div class="chat-last">No new messages</div>
+                {% endif %}
+            </div>
+
+            <i class="fas fa-chevron-right" style="color:#999;"></i>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty">
+            😕 No chats yet. Start a conversation with a companion!
+        </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

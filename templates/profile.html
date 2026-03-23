@@ -1,0 +1,785 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>My Profile - Travel Mate</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+    font-family:'Segoe UI',sans-serif;
+    background:#fafafa;
+    color:#262626;
+}
+
+/* ===== NAVBAR ===== */
+nav {
+    background: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+nav .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 70px;
+}
+.logo {
+    font-size: 24px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+.nav-menu {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+}
+.nav-menu a {
+    text-decoration: none;
+    color: #666;
+    font-weight: 500;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+}
+.nav-menu a:hover, .nav-menu a.active {
+    color: #667eea;
+}
+.nav-right {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+.user-avatar {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 16px;
+}
+.logout-btn {
+    background: #ff6b6b;
+    color: white;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+.logout-btn:hover { background: #ff5252; transform: translateY(-2px); }
+
+/* PROFILE HEADER - INSTAGRAM STYLE */
+.profile-header{
+    max-width:935px;
+    margin:40px auto 20px;
+    padding:30px;
+    display:flex;
+    align-items:flex-start;
+    gap:60px;
+    background:white;
+    border-radius:20px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.1);
+}
+
+.profile-img-container {
+    flex-shrink:0;
+    margin-left:20px;
+}
+
+.profile-img{
+    width:150px;
+    height:150px;
+    border-radius:50%;
+    object-fit:cover;
+    padding:4px;
+    background:linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+}
+
+.profile-info {
+    flex-grow:1;
+}
+
+.ig-top-row {
+    display:flex;
+    align-items:center;
+    gap:20px;
+    margin-bottom:20px;
+}
+
+.ig-top-row h1{
+    font-size:20px;
+    font-weight:400;
+    margin:0;
+}
+
+.ig-stats {
+    display:flex;
+    gap:40px;
+    margin-bottom:20px;
+    font-size:16px;
+}
+
+.ig-stats span.stat-count {
+    font-weight:600;
+    font-size: 18px;
+    display: block;
+}
+
+.ig-bio {
+    font-size:14px;
+    line-height:1.5;
+}
+
+.ig-bio-name {
+    font-weight:600;
+}
+
+.tag{
+    display:inline-block;
+    background:#efefef;
+    color:#262626;
+    padding:4px 10px;
+    border-radius:4px;
+    margin-right:6px;
+    margin-top:6px;
+    font-size:12px;
+    font-weight: 500;
+}
+
+.edit-btn{
+    background:#efefef;
+    padding:7px 16px;
+    color:#000;
+    border:none;
+    border-radius:8px;
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+    transition: background 0.2s;
+}
+
+.edit-btn:hover {
+    background: #dbdbdb;
+}
+
+/* FEATURE CARDS */
+.profile-feature-cards{
+    max-width:935px;
+    margin:40px auto 20px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:20px;
+}
+
+.feature-card{
+    height:220px;
+    border-radius:20px;
+    background-size:cover;
+    background-position:center;
+    position:relative;
+    overflow:hidden;
+    cursor:pointer;
+    transition:0.4s;
+    box-shadow:0 8px 25px rgba(0,0,0,0.15);
+}
+
+.feature-card:hover{
+    transform:translateY(-8px);
+    box-shadow:0 15px 40px rgba(0,0,0,0.25);
+}
+
+.card-overlay{
+    position:absolute;
+    inset:0;
+    background:rgba(0,0,0,0.45);
+    color:white;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:20px;
+}
+
+.card-overlay h2{font-size:22px;margin-bottom:10px;}
+.card-overlay p{font-size:14px;opacity:0.9;margin-bottom:15px;}
+
+.card-btn{
+    background:#667eea;
+    padding:8px 18px;
+    border-radius:20px;
+    font-weight:600;
+}
+
+/* BACKGROUND IMAGES */
+.trips-card{
+    background-image:url('https://images.unsplash.com/photo-1501785888041-af3ef285b470');
+}
+.itinerary-card{
+    background-image:url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee');
+}
+.companions-card{
+    background-image:url('https://images.unsplash.com/photo-1526772662000-3f88f10405ff');
+}
+
+
+/* DYNAMIC TABS & GRIDS */
+.dynamic-box {
+    max-width:935px;
+    margin:10px auto 40px;
+    background:white;
+    border-radius:20px;
+    box-shadow:0 8px 30px rgba(0,0,0,0.06);
+    display:none;
+    padding: 30px;
+    animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.dynamic-box h2 {
+    font-size: 24px;
+    margin-bottom: 25px;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 2px solid #efefef;
+    padding-bottom: 15px;
+}
+
+.attractive-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.attractive-card {
+    background: #fff;
+    border: 1px solid #eaeaea;
+    border-radius: 16px;
+    padding: 20px;
+    transition: all 0.3s ease;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+}
+
+.attractive-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(0,0,0,0.08);
+    border-color: #667eea;
+}
+
+.attractive-card h3 {
+    font-size: 18px;
+    color: #111;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.attractive-card p {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.attractive-card p i {
+    color: #667eea;
+    width: 16px;
+}
+
+.trip-bg::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%); }
+.itin-bg::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%); }
+.comp-bg::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #43e97b 0%, #38f9d7 100%); }
+
+.comp-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 12px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #888;
+    background: #fdfdfd;
+    border: 2px dashed #ddd;
+    border-radius: 16px;
+    grid-column: 1 / -1;
+}
+
+/* MODAL */
+.modal {
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.6);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index: 1000;
+    backdrop-filter: blur(4px);
+}
+
+.modal-box {
+    width:550px;
+    background:white;
+    padding:30px;
+    border-radius:20px;
+    max-height:85vh;
+    overflow-y:auto;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    position: relative;
+    animation: scaleUp 0.3s ease;
+}
+
+@keyframes scaleUp { from { transform: scale(0.95); opacity:0; } to { transform: scale(1); opacity:1; } }
+
+.close-btn {
+    position: absolute;
+    top: 20px;
+    right: 25px;
+    font-size: 24px;
+    cursor: pointer;
+    color: #666;
+    transition: 0.2s;
+}
+.close-btn:hover { color: #f00; }
+
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; color: #444; }
+.form-control { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; transition: border 0.3s; }
+.form-control:focus { border-color: #667eea; outline: none; }
+.btn-primary { width: 100%; padding: 14px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 10px; }
+
+
+/* PROFILE SECTIONS */
+.section{
+    max-width:1200px;
+    margin:20px auto;
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.07);
+}
+
+.section h2{
+    font-size:22px;
+    border-left:5px solid #667eea;
+    padding-left:12px;
+    margin-bottom:20px;
+}
+
+.info-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:20px;
+}
+
+.info-box{
+    background:#f8f9ff;
+    padding:18px;
+    border-radius:12px;
+    border-left:3px solid #667eea;
+}
+
+/* MODAL */
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.5);
+    display:none;
+    align-items:center;
+    justify-content:center;
+}
+
+.modal-box{
+    width:500px;
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    max-height:80vh;
+    overflow-y:auto;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav>
+    <div class="container">
+        <a href="/" class="logo">
+            <i class="fas fa-paper-plane" style="transform:rotate(-30deg);"></i> Travel<span style="color:#764ba2;">Mate</span>
+        </a>
+        <ul class="nav-menu">
+            <li><a href="/home"><i class="fas fa-home"></i>Home</a></li>
+            <li><a href="/plan-trip"><i class="fas fa-map"></i>Plan Trip</a></li>
+            <li><a href="/discover_companions"><i class="fas fa-users"></i>Companions</a></li>
+            <li><a href="/profile" class="active"><i class="fas fa-user"></i>Profile</a></li>
+            <li><a href="/sos"><i class="fas fa-phone"></i>SOS</a></li>
+        </ul>
+        <div class="nav-right">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 8px 15px;">
+                <div class="user-avatar">{{ current_user.name[0] if current_user else 'U' }}</div>
+                <span>{{ current_user.name if current_user else 'User' }}</span>
+            </div>
+            <form method="POST" action="/logout" style="display: inline;">
+                <button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<!-- PROFILE HEADER -->
+<div class="profile-header">
+    <div class="profile-img-container">
+        <img src="/static/uploads/{{ current_user.profile_pic if current_user.profile_pic else 'default.jpg' }}" class="profile-img">
+    </div>
+
+    <div class="profile-info">
+        <div class="ig-top-row">
+            <h1>{{ current_user.name }}</h1>
+            <button class="edit-btn" onclick="openModal()">Edit profile</button>
+            <i class="fas fa-cog" style="font-size: 20px; cursor: pointer;"></i>
+        </div>
+        
+        <div class="ig-stats">
+            <div style="text-align: center;"><span class="stat-count">{{ trips_count | default('0') }}</span> trips</div>
+            <div style="text-align: center;"><span class="stat-count">{{ itins_count | default('0') }}</span> itineraries</div>
+            <div style="text-align: center;"><span class="stat-count">{{ comps_count | default('0') }}</span> companions</div>
+        </div>
+
+        <div class="ig-bio">
+            <div class="ig-bio-name">{{ current_user.name }}</div>
+            {% if current_user.pronouns %}<span style="color:#666;">{{ current_user.pronouns }}</span><br>{% endif %}
+            
+            {% if current_user.bio %}
+            <div>{{ current_user.bio }}</div>
+            {% endif %}
+            
+            {% if current_user.travel_interests %}
+            <div style="margin-top:5px;">
+                {% for interest in current_user.travel_interests %}
+                    <span class="tag">#{{ interest|lower|replace(" ", "") }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- CONTACT DETAILS SECTION -->
+<div style="max-width:935px; margin:20px auto; display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+    <!-- Personal Contact -->
+    <div style="background:white; border-radius:16px; padding:25px; box-shadow:0 4px 15px rgba(0,0,0,0.06); border-left:4px solid #667eea;">
+        <h3 style="font-size:16px; margin-bottom:15px; display:flex; align-items:center; gap:10px; color:#333;">
+            <i class="fas fa-address-book" style="color:#667eea;"></i> Personal Contact
+        </h3>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; align-items:center; gap:10px; padding:10px; background:#f8f9ff; border-radius:10px;">
+                <i class="fas fa-envelope" style="color:#667eea; width:20px;"></i>
+                <div>
+                    <div style="font-size:12px; color:#999;">Email</div>
+                    <div style="font-weight:600;">{{ current_user.email }}</div>
+                </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; padding:10px; background:#f8f9ff; border-radius:10px;">
+                <i class="fas fa-phone" style="color:#667eea; width:20px;"></i>
+                <div>
+                    <div style="font-size:12px; color:#999;">Phone</div>
+                    <div style="font-weight:600;">{{ current_user.contact_number or 'Not provided' }}</div>
+                </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; padding:10px; background:#f8f9ff; border-radius:10px;">
+                <i class="fas fa-venus-mars" style="color:#667eea; width:20px;"></i>
+                <div>
+                    <div style="font-size:12px; color:#999;">Gender / Age</div>
+                    <div style="font-weight:600;">{{ current_user.gender or '-' }} | {{ current_user.age or '-' }} yrs</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emergency Contact -->
+    <div style="background:white; border-radius:16px; padding:25px; box-shadow:0 4px 15px rgba(0,0,0,0.06); border-left:4px solid #ff4757;">
+        <h3 style="font-size:16px; margin-bottom:15px; display:flex; align-items:center; gap:10px; color:#333;">
+            <i class="fas fa-user-shield" style="color:#ff4757;"></i> Emergency Contact
+        </h3>
+        {% if current_user.emergency_contact and current_user.emergency_contact.name %}
+        <div style="display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; align-items:center; gap:10px; padding:10px; background:#fff5f5; border-radius:10px;">
+                <i class="fas fa-user" style="color:#ff4757; width:20px;"></i>
+                <div>
+                    <div style="font-size:12px; color:#999;">Name</div>
+                    <div style="font-weight:600;">{{ current_user.emergency_contact.name }}</div>
+                </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; padding:10px; background:#fff5f5; border-radius:10px;">
+                <i class="fas fa-phone-alt" style="color:#ff4757; width:20px;"></i>
+                <div>
+                    <div style="font-size:12px; color:#999;">Phone</div>
+                    <div style="font-weight:600;">{{ current_user.emergency_contact.phone }}</div>
+                </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; padding:10px; background:#fff5f5; border-radius:10px;">
+                <i class="fas fa-heart" style="color:#ff4757; width:20px;"></i>
+                <div>
+                    <div style="font-size:12px; color:#999;">Relation</div>
+                    <div style="font-weight:600;">{{ current_user.emergency_contact.relation }}</div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div style="text-align:center; padding:20px; color:#999;">
+            <i class="fas fa-exclamation-circle" style="font-size:30px; color:#ff4757; margin-bottom:10px;"></i>
+            <p>No emergency contact added yet.</p>
+            <button class="edit-btn" onclick="openModal()" style="margin-top:10px;">Add Emergency Contact</button>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- FEATURE CARDS -->
+<div class="profile-feature-cards">
+
+    <div class="feature-card trips-card" onclick="showTrips()">
+        <div class="card-overlay">
+            <h2>🗺 Explore Your Journeys</h2>
+            <p>"Every trip tells a story waiting to be remembered."</p>
+            <div class="card-btn">Open Trips →</div>
+        </div>
+    </div>
+
+    <div class="feature-card itinerary-card" onclick="showItineraries()">
+        <div class="card-overlay">
+            <h2>📖 Relive Your Itineraries</h2>
+            <p>"Plans crafted. Memories created."</p>
+            <div class="card-btn">View Itineraries →</div>
+        </div>
+    </div>
+
+    <div class="feature-card companions-card" onclick="showCompanions()">
+        <div class="card-overlay">
+            <h2>🤝 Your Travel Circle</h2>
+            <p>"Adventures are better together."</p>
+            <div class="card-btn">See Companions →</div>
+        </div>
+    </div>
+
+</div>
+
+<!-- SCROLLABLE RESULT BOX -->
+<div id="dynamicBox" class="dynamic-box">
+    
+    <!-- TRIPS CONTENT -->
+    <div id="tab-trips" class="tab-content" style="display:none;">
+        <h2><i class="fas fa-map-marked-alt" style="color:#4facfe;"></i> Your Planned Trips</h2>
+        <div class="attractive-grid">
+            {% for trip in trips %}
+            <div class="attractive-card trip-bg">
+                <h3>{{ trip.destination }}</h3>
+                <p><i class="far fa-calendar-alt"></i> {{ trip.startDate }} to {{ trip.endDate }}</p>
+                <p><i class="fas fa-wallet"></i> {{ trip.budgetType|title }} Budget</p>
+                <p><i class="fas fa-route"></i> {{ trip.source }} to {{ trip.destination }}</p>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-plane-departure" style="font-size:40px; color:#ccc; margin-bottom:15px;"></i>
+                <br>No trips planned yet. Time to explore!
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ITINERARIES CONTENT -->
+    <div id="tab-itins" class="tab-content" style="display:none;">
+        <h2><i class="fas fa-file-alt" style="color:#f093fb;"></i> Your Generated Itineraries</h2>
+        <div class="attractive-grid">
+            {% for item in itineraries %}
+            <div class="attractive-card itin-bg">
+                <h3>{{ item.destination }}</h3>
+                <p><i class="far fa-clock"></i> {{ item.days }} Days Duration</p>
+                <p><i class="fas fa-star"></i> {{ item.interests|join(", ") }}</p>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-book-open" style="font-size:40px; color:#ccc; margin-bottom:15px;"></i>
+                <br>No itineraries generated yet.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- COMPANIONS CONTENT -->
+    <div id="tab-comps" class="tab-content" style="display:none;">
+        <h2><i class="fas fa-user-friends" style="color:#43e97b;"></i> Your Travel Companions</h2>
+        <div class="attractive-grid">
+            {% for comp in companions %}
+            <div class="attractive-card comp-bg" style="text-align:center;">
+                <img src="/static/uploads/{{ comp.profile_pic if comp.profile_pic else 'default.jpg' }}" class="comp-avatar">
+                <h3>{{ comp.name }}</h3>
+                <p style="justify-content:center;"><i class="fas fa-envelope"></i> {{ comp.email }}</p>
+                {% if comp.contact_number %}
+                <p style="justify-content:center;"><i class="fas fa-phone"></i> {{ comp.contact_number }}</p>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-users-slash" style="font-size:40px; color:#ccc; margin-bottom:15px;"></i>
+                <br>No matched companions yet. Connect with others!
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+<!-- EDIT PROFILE MODAL -->
+<div class="modal" id="editModal">
+    <div class="modal-box">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <h2 style="margin-bottom:20px; font-weight:700;"><i class="fas fa-user-edit"></i> Edit Profile</h2>
+        
+        <form id="editProfileForm" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>Profile Picture</label>
+                <input type="file" name="profile_pic" class="form-control" accept="image/*">
+            </div>
+            
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" name="age" class="form-control" value="{{ current_user.age }}">
+                </div>
+                <div class="form-group">
+                    <label>Gender</label>
+                    <input type="text" name="gender" class="form-control" value="{{ current_user.gender }}">
+                </div>
+            </div>
+            
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                <div class="form-group">
+                    <label>Pronouns</label>
+                    <input type="text" name="pronouns" class="form-control" value="{{ current_user.pronouns }}">
+                </div>
+                <div class="form-group">
+                    <label>Married Status</label>
+                    <input type="text" name="married_status" class="form-control" value="{{ current_user.married_status }}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Bio</label>
+                <textarea name="bio" class="form-control" rows="3">{{ current_user.bio }}</textarea>
+            </div>
+            
+            <h3 style="margin:20px 0 10px; font-size:16px;">Contact & Emergency</h3>
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="text" name="contact_number" class="form-control" value="{{ current_user.contact_number }}">
+            </div>
+            
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+                <div class="form-group">
+                    <label>E-Name</label>
+                    <input type="text" name="emergency_name" class="form-control" value="{{ current_user.emergency_contact.name }}">
+                </div>
+                <div class="form-group">
+                    <label>E-Phone</label>
+                    <input type="text" name="emergency_phone" class="form-control" value="{{ current_user.emergency_contact.phone }}">
+                </div>
+                <div class="form-group">
+                    <label>E-Relation</label>
+                    <input type="text" name="emergency_relation" class="form-control" value="{{ current_user.emergency_contact.relation }}">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary" id="saveBtn">Save Changes</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function hideAllTabs() {
+    document.getElementById("dynamicBox").style.display = "block";
+    document.querySelectorAll(".tab-content").forEach(el => el.style.display = "none");
+}
+
+function showTrips(){
+    hideAllTabs();
+    document.getElementById("tab-trips").style.display = "block";
+}
+
+function showItineraries(){
+    hideAllTabs();
+    document.getElementById("tab-itins").style.display = "block";
+}
+
+function showCompanions(){
+    hideAllTabs();
+    document.getElementById("tab-comps").style.display = "block";
+}
+
+function openModal(){
+    document.getElementById("editModal").style.display="flex";
+}
+function closeModal(){
+    document.getElementById("editModal").style.display="none";
+}
+
+document.getElementById('editProfileForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('saveBtn');
+    const formData = new FormData(e.target);
+    btn.textContent = "Saving...";
+    btn.disabled = true;
+
+    try {
+        const response = await fetch("/update-profile", {
+            method: "POST",
+            body: formData
+        });
+        const data = await response.json();
+        if(data.success) {
+            window.location.reload();
+        } else {
+            alert(data.error || "Failed to edit.");
+        }
+    } catch(err) {
+        alert("Error connecting to server.");
+    } finally {
+        btn.textContent = "Save Changes";
+        btn.disabled = false;
+    }
+});
+</script>
+
+</body>
+</html>

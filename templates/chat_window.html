@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chat - {{ companion.name }}</title>
+
+<style>
+body {
+    margin: 0;
+    background: #f6f8fb;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* NAVBAR */
+nav {
+    background: white;
+    padding: 12px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+}
+
+nav .left {
+    font-size: 22px;
+    font-weight: bold;
+    color: #667eea;
+}
+
+nav .nav-links a {
+    margin-right: 25px;
+    text-decoration: none;
+    font-weight: 600;
+    color: #444;
+}
+
+/* CHAT BOX */
+.chat-box {
+    max-width: 880px;
+    margin: 25px auto;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    height: 78vh;
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    color: white;
+    border-radius: 14px 14px 0 0;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header img {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+}
+
+/* MESSAGES */
+.messages {
+    flex: 1;
+    padding: 18px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.msg {
+    max-width: 70%;
+    padding: 12px 16px;
+    margin: 6px 0;
+    border-radius: 14px;
+}
+
+.sent {
+    align-self: flex-end;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    color: white;
+}
+
+.received {
+    align-self: flex-start;
+    background: #ece9ff;
+    color: #333;
+}
+
+.media-msg img,
+.media-msg video {
+    max-width: 220px;
+    border-radius: 10px;
+}
+
+/* INPUT */
+.send-area {
+    padding: 12px;
+    border-top: 1px solid #ddd;
+    display: flex;
+    gap: 10px;
+}
+
+.send-area input[type="text"] {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #ccc;
+}
+
+.media-btn {
+    background: white;
+    border: 2px solid #764ba2;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    color: #764ba2;
+}
+
+.send-btn {
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+/* REPORT MODAL */
+#reportModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    justify-content: center;
+    align-items: center;
+}
+
+#reportModal .box {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    width: 320px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav>
+    <div class="left">Travel Mate</div>
+    <div class="nav-links">
+        <a href="/home">Home</a>
+        <a href="/plan-trip">Plan Trip</a>
+        <a href="/discover_companions">Companions</a>
+        <a href="/logout">Logout</a>
+    </div>
+</nav>
+
+<div class="chat-box">
+
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-left">
+            <img src="/static/uploads/{{ companion.profile_pic }}">
+            <strong>{{ companion.name }}</strong>
+        </div>
+
+        <!-- 🚩 REPORT BUTTON -->
+        <button onclick="openReportModal()"
+            style="background:#ef4444;color:white;border:none;padding:6px 12px;border-radius:6px;">
+            🚩 Report
+        </button>
+    </div>
+
+    <!-- MESSAGES -->
+    <div class="messages">
+        {% set me = session['user_id'] %}
+        {% for m in messages %}
+            {% set mine = (m.sender|string == me|string) %}
+
+            {% if m.media %}
+                <div class="msg media-msg {{ 'sent' if mine else 'received' }}">
+                    {% if m.media.endswith('.mp4') %}
+                        <video controls src="{{ url_for('static', filename='uploads/chat_media/' ~ m.media) }}"></video>
+                    {% else %}
+                        <img src="{{ url_for('static', filename='uploads/chat_media/' ~ m.media) }}">
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            {% if m.text %}
+                <div class="msg {{ 'sent' if mine else 'received' }}">
+                    {{ m.text }}
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <!-- INPUT -->
+    <div class="send-area">
+        <button class="media-btn" onclick="document.getElementById('mediaFile').click()">📎</button>
+        <input type="file" id="mediaFile" style="display:none;">
+        <input type="text" id="msgText" placeholder="Type a message...">
+        <button class="send-btn" onclick="sendMessage()">Send</button>
+    </div>
+
+</div>
+
+<!-- REPORT MODAL -->
+<div id="reportModal">
+    <div class="box">
+        <h3>🚨 Report User</h3>
+
+        <label><input type="checkbox" value="Misbehavior"> Misbehavior</label><br>
+        <label><input type="checkbox" value="Rude"> Rude</label><br>
+        <label><input type="checkbox" value="Unsafe"> Unsafe</label><br>
+
+        <textarea id="otherReason" placeholder="Other reason"
+            style="width:100%;margin-top:10px;"></textarea>
+
+        <br><br>
+        <button onclick="submitReport()">Submit</button>
+        <button onclick="closeReportModal()">Cancel</button>
+    </div>
+</div>
+
+<script>
+function sendMessage() {
+    let text = document.getElementById("msgText").value;
+    let media = document.getElementById("mediaFile").files[0];
+
+    let formData = new FormData();
+    formData.append("receiver_id", "{{ companion._id }}");
+    if (text) formData.append("text", text);
+    if (media) formData.append("media", media);
+
+    fetch("/send-message", { method: "POST", body: formData })
+        .then(() => location.reload());
+}
+
+// REPORT
+function openReportModal() {
+    document.getElementById("reportModal").style.display = "flex";
+}
+function closeReportModal() {
+    document.getElementById("reportModal").style.display = "none";
+}
+function submitReport() {
+    const reasons = Array.from(
+        document.querySelectorAll('#reportModal input[type=checkbox]:checked')
+    ).map(cb => cb.value);
+
+    const other = document.getElementById("otherReason").value;
+
+    fetch("/report-user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            reported_user_id: "{{ chat_user_id }}",
+            reasons: reasons,
+            other_text: other
+        })
+    })
+    .then(() => {
+        alert("Report sent to admin");
+        closeReportModal();
+    });
+}
+</script>
+
+</body>
+</html>

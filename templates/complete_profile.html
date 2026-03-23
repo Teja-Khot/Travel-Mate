@@ -1,0 +1,175 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Profile - Travel Mate</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .interests-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            margin: 0;
+            cursor: pointer;
+        }
+        
+        .checkbox-label input {
+            width: auto;
+            margin-right: 10px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-user-edit"></i> Complete Your Profile</h1>
+        
+        <form method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="profile_pic">Profile Picture</label>
+                <input type="file" id="profile_pic" name="profile_pic" accept="image/*">
+            </div>
+            
+            <div class="form-group">
+                <label for="destination">Dream Destination</label>
+                <input type="text" id="destination" name="destination" placeholder="e.g., Paris, Thailand, Japan">
+            </div>
+            
+            <div class="form-group">
+                <label for="travel_dates">Travel Dates</label>
+                <input type="text" id="travel_dates" name="travel_dates" placeholder="e.g., Dec 2025 - Jan 2026">
+            </div>
+            
+            <div class="form-group">
+                <label for="bio">About You</label>
+                <textarea id="bio" name="bio" placeholder="Tell us about your travel style and interests..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>Travel Interests</label>
+                <div class="interests-grid">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="travel_interests" value="Adventure">
+                        Adventure
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="travel_interests" value="Culture">
+                        Culture
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="travel_interests" value="Food">
+                        Food
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="travel_interests" value="Nature">
+                        Nature
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="travel_interests" value="Photography">
+                        Photography
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="travel_interests" value="Budget">
+                        Budget Travel
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="travel_interests" value="Luxury">
+                        Luxury
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="travel_interests" value="Nightlife">
+                        Nightlife
+                    </label>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn">
+                <i class="fas fa-check"></i> Complete Profile
+            </button>
+        </form>
+    </div>
+</body>
+</html>

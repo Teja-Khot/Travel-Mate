@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan Your Trip - Travel Mate</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+        
+        /* ===== NAVBAR ===== */
+        nav {
+            background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        
+        nav .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-menu {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+        
+        .nav-menu a {
+            text-decoration: none;
+            color: #666;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-menu a:hover, .nav-menu a.active {
+            color: #667eea;
+        }
+        
+        .nav-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        /* ===== MAIN CONTENT ===== */
+        .main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .page-title {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .page-title h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .page-title p {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        /* ===== FORM SECTION - 2 COLUMNS ===== */
+        .form-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .form-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+        
+        .form-box h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+        
+        .date-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .location-section {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border: 2px dashed #667eea;
+        }
+        
+        .location-section h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .location-status {
+            padding: 12px 15px;
+            border-radius: 8px;
+            background: #f0f0f0;
+            color: #666;
+            font-size: 14px;
+            text-align: center;
+            display: none;
+            margin-top: 10px;
+        }
+        
+        .location-status.active {
+            display: block;
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #4caf50;
+        }
+        
+        .location-status.error {
+            background: #fee;
+            color: #c33;
+            border: 1px solid #ff6b6b;
+        }
+        
+        /* ===== MAP SECTION ===== */
+        #map {
+            width: 100%;
+            height: 500px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            margin-bottom: 40px;
+        }
+        
+        /* ===== DISTANCE & BUDGET ===== */
+        .distance-budget {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .info-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            border-left: 4px solid #667eea;
+        }
+        
+        .info-label {
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .info-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        /* ===== BUDGET SECTION ===== */
+        .budget-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+        
+        .budget-section h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .budget-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .budget-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            border: 3px solid transparent;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .budget-card:hover {
+            transform: translateY(-5px);
+            border-color: #667eea;
+            background: #f0f4ff;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+        }
+        
+        .budget-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #f0f4ff 0%, #f8f0ff 100%);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+        
+        .budget-card.selected::before {
+            content: '✓';
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            line-height: 28px;
+            text-align: center;
+        }
+        
+        .budget-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 16px;
+        }
+        
+        .budget-amount {
+            font-size: 24px;
+            color: #667eea;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .budget-desc {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .selected-budget-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+            font-weight: 600;
+        }
+        
+        .selected-budget-display.show {
+            display: block;
+        }
+        
+        .action-btn {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .logout-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+        }
+        
+        
+        @media (max-width: 768px) {
+            .form-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .page-title h1 {
+                font-size: 28px;
+            }
+            
+            #map {
+                height: 400px;
+            }
+            
+            .date-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .budget-types {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== NAVBAR ===== -->
+    <nav>
+        <div class="container">
+            <a href="/" class="logo">
+                <i class="fas fa-paper-plane" style="transform:rotate(-30deg);"></i> Travel<span style="color:#764ba2;">Mate</span>
+            </a>
+            
+            <ul class="nav-menu">
+                <li><a href="/home" ><i class="fas fa-home"></i>Home</a></li>
+                <li><a href="/plan-trip" class="active"><i class="fas fa-map"></i>Plan Trip</a></li>
+                <li><a href="/discover_companions"><i class="fas fa-users"></i>Companions</a></li>
+                <li><a href="/profile"><i class="fas fa-user"></i>Profile</a></li>
+                <li><a href="/sos"><i class="fas fa-phone"></i>SOS</a></li>
+            </ul>
+            
+            <div class="nav-right">
+                <form method="POST" action="/logout" style="display: inline;">
+                    <button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </form>
+
+                </div>
+        </div>
+    </nav>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="main">
+        <div class="page-title">
+            <h1>🗺️ Plan Your Trip</h1>
+            <p>Enter your locations and dates to calculate distance and budget estimates</p>
+        </div>
+
+        <!-- ===== FORM SECTION ===== -->
+        <div class="form-container">
+            <!-- LEFT: Trip Details Form -->
+            <div class="form-box">
+                <h2>Trip Details</h2>
+                <form id="tripForm">
+                    <div class="form-group">
+                        <label for="source">Source Location</label>
+                        <input type="text" id="source" placeholder="Enter starting city/address" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="destination">Destination</label>
+                        <input type="text" id="destination" placeholder="Enter destination city/address" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Travel Duration</label>
+                        <div class="date-row">
+                            <div>
+                                <label style="font-size: 12px; margin-bottom: 5px;">Starting Date</label>
+                                <input type="date" id="startDate" required>
+                            </div>
+                            <div>
+                                <label style="font-size: 12px; margin-bottom: 5px;">Ending Date</label>
+                                <input type="date" id="endDate" required>
+                            </div>
+                        </div>
+                        <p id="dateError" style="color:#c33; font-size:13px; margin-top:8px; display:none;"></p>
+                    </div>
+                    
+                    <div class="form-group" style="background: #f0f4ff; padding: 12px; border-radius: 8px; text-align: center;">
+                        <label style="margin-bottom: 0; font-weight: 700; color: #667eea;">Total Days</label>
+                        <div style="font-size: 28px; color: #667eea; font-weight: 700;">
+                            <span id="totalDays">0</span> Days
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn">
+                        <i class="fas fa-calculator"></i> Calculate Distance & Budget
+                    </button>
+                </form>
+            </div>
+
+            <!-- RIGHT: Geolocation Section -->
+            <div class="form-box">
+                <h2>📍 Current Location</h2>
+                <div class="location-section">
+                    <h3>
+                        <i class="fas fa-map-marker-alt"></i>
+                        Use Geolocation
+                    </h3>
+                    <p style="font-size: 14px; color: #666; margin-bottom: 15px;">
+                        Click the button below to detect your current location automatically
+                    </p>
+                    <button type="button" class="btn" id="useLocationBtn" style="margin-top: 0;">
+                        <i class="fas fa-crosshairs"></i> Detect My Location
+                    </button>
+                    <div class="location-status" id="locationStatus"></div>
+                </div>
+
+                <!-- Location Info Box -->
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-top: 20px; border: 2px solid #e0e0e0;">
+                    <h3 style="font-size: 16px; margin-bottom: 12px; color: #333;">
+                        <i class="fas fa-info-circle" style="color: #667eea;"></i>
+                        Location Details
+                    </h3>
+                    <div style="font-size: 14px; color: #666; line-height: 1.8;">
+                        <p>
+                            <strong>Coordinates:</strong>
+                            <span id="coordsDisplay" style="color: #667eea;">Not detected yet</span>
+                        </p>
+                        <p style="margin-top: 8px;">
+                            <strong>Location:</strong>
+                            <span id="locationDisplay" style="color: #667eea;">No location detected</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== MAP SECTION ===== -->
+        <div id="map"></div>
+
+        <!-- ===== DISTANCE & BUDGET RESULTS ===== -->
+        <div class="distance-budget" id="results" style="display: none;">
+            <div class="info-card">
+                <div class="info-label">Distance</div>
+                <div class="info-value" id="distanceResult">0 km</div>
+            </div>
+            <div class="info-card">
+                <div class="info-label">Estimated Duration</div>
+                <div class="info-value" id="durationResult">0 hrs</div>
+            </div>
+            <div class="info-card">
+                <div class="info-label">Trip Days</div>
+                <div class="info-value" id="daysResult">0</div>
+            </div>
+        </div>
+
+        <!-- ===== BUDGET SECTION ===== -->
+        <div class="budget-section" id="budgetSection" style="display: none;">
+            <h2>💰 Budget Estimation</h2>
+            <p style="color: #666; margin-bottom: 20px;">Click on a budget option that matches your travel style</p>
+            
+            <div class="selected-budget-display" id="selectedBudgetDisplay">
+                📌 Selected: <span id="selectedBudgetName">None</span>
+            </div>
+            
+            <div class="budget-types" id="budgetCards">
+                <div class="budget-card" data-type="simple" data-perday="1500">
+                    <div class="budget-title">🎒 Simple</div>
+                    <div class="budget-amount" id="simple">₹0</div>
+                    <div class="budget-desc">Budget friendly</div>
+                </div>
+                <div class="budget-card" data-type="moderate" data-perday="3500">
+                    <div class="budget-title">🏨 Moderate</div>
+                    <div class="budget-amount" id="moderate">₹0</div>
+                    <div class="budget-desc">Comfortable</div>
+                </div>
+                <div class="budget-card" data-type="luxury" data-perday="7000">
+                    <div class="budget-title">✨ Luxury</div>
+                    <div class="budget-amount" id="luxury">₹0</div>
+                    <div class="budget-desc">Premium experience</div>
+                </div>
+            </div>
+
+            <button class="action-btn" id="continueBtn" onclick="continuToInterests()" disabled>
+                <i class="fas fa-arrow-right"></i> Continue to Interests Selection
+            </button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+    let map;
+    let sourceMarker, destMarker;
+    let sourceCoords = null, destCoords = null;
+    let selectedBudgetType = null;
+    let tripData = {};
+function isLatLng(value) {
+    return /-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?/.test(value);
+}
+
+    // ================= MAP =================
+    function initMap() {
+        map = L.map('map').setView([20.5937, 78.9629], 5);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
+    }
+
+    // ================= GEO CODING =================
+    async function getCoordinates(location) {
+        try {
+            const response = await fetch(
+                `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(location)}`
+            );
+            const data = await response.json();
+            if (data.length > 0) {
+                return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+            }
+            return null;
+        } catch (err) {
+            console.error(err);
+            return null;
+        }
+    }
+
+    // ================= DISTANCE (HAVERSINE) =================
+    function calculateDistance(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+
+        const a =
+            Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * Math.PI / 180) *
+            Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return R * c;
+    }
+
+    // ================= DAYS =================
+    function calculateDaysBetween(startDate, endDate) {
+        const start = new Date(startDate);
+        const end = new Date(endDate);
+        const diffTime = Math.abs(end - start);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        return Math.max(1, diffDays);
+    }
+
+    // === DATE VALIDATION ===
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('startDate').setAttribute('min', today);
+    document.getElementById('endDate').setAttribute('min', today);
+
+    document.getElementById('startDate').addEventListener('change', function() {
+        // End date must be >= start date
+        document.getElementById('endDate').setAttribute('min', this.value);
+        // Clear end date if it's now before start date
+        const endDate = document.getElementById('endDate').value;
+        if (endDate && endDate < this.value) {
+            document.getElementById('endDate').value = '';
+        }
+        updateTotalDays();
+    });
+    document.getElementById('endDate').addEventListener('change', updateTotalDays);
+
+    function updateTotalDays() {
+        const s = document.getElementById('startDate').value;
+        const e = document.getElementById('endDate').value;
+        const dateError = document.getElementById('dateError');
+        dateError.style.display = 'none';
+
+        if (s && s < today) {
+            dateError.textContent = 'Start date cannot be in the past!';
+            dateError.style.display = 'block';
+            document.getElementById('startDate').value = '';
+            document.getElementById('totalDays').textContent = '0';
+            return;
+        }
+        if (s && e && e <= s) {
+            dateError.textContent = 'End date must be after the start date!';
+            dateError.style.display = 'block';
+            document.getElementById('endDate').value = '';
+            document.getElementById('totalDays').textContent = '0';
+            return;
+        }
+        document.getElementById('totalDays').textContent =
+            s && e ? calculateDaysBetween(s, e) : '0';
+    }
+
+    // ================= NEW BUDGET LOGIC =================
+    const BUDGET_PER_DAY = {
+        simple: 1500,
+        moderate: 3500,
+        luxury: 7000
+    };
+
+    function calculateTotalBudget(distanceKm, days, budgetType) {
+        const PER_KM_COST = 17;
+        const EXTRA = 500;
+
+        const travelCost = distanceKm * PER_KM_COST;
+        const stayCost = BUDGET_PER_DAY[budgetType] * days;
+
+        return Math.round(travelCost + stayCost + EXTRA);
+    }
+
+    // ================= FORM SUBMIT =================
+    document.getElementById('tripForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const source = document.getElementById('source').value;
+        const destination = document.getElementById('destination').value;
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
+
+        // Final validation before submit
+        if (startDate < today) {
+            alert('Start date cannot be in the past!');
+            return;
+        }
+        if (endDate <= startDate) {
+            alert('End date must be after the start date!');
+            return;
+        }
+
+        const days = calculateDaysBetween(startDate, endDate);
+// SOURCE
+if (isLatLng(source)) {
+    const parts = source.replace("Lat:", "").replace("Lon:", "").split(",");
+    sourceCoords = {
+        lat: parseFloat(parts[0]),
+        lon: parseFloat(parts[1])
+    };
+} else {
+    sourceCoords = await getCoordinates(source);
+}
+
+// DESTINATION (always name-based)
+destCoords = await getCoordinates(destination);
+
+        
+        if (!sourceCoords || !destCoords) {
+            alert("Location not found");
+            return;
+        }
+
+        if (sourceMarker) map.removeLayer(sourceMarker);
+        if (destMarker) map.removeLayer(destMarker);
+
+        sourceMarker = L.marker([sourceCoords.lat, sourceCoords.lon]).addTo(map);
+        destMarker = L.marker([destCoords.lat, destCoords.lon]).addTo(map);
+
+        map.fitBounds([
+            [sourceCoords.lat, sourceCoords.lon],
+            [destCoords.lat, destCoords.lon]
+        ]);
+
+        const distance = calculateDistance(
+            sourceCoords.lat, sourceCoords.lon,
+            destCoords.lat, destCoords.lon
+        );
+
+        const roundedDistance = Math.round(distance);
+        const duration = Math.ceil(distance / 60);
+
+        document.getElementById('distanceResult').textContent = roundedDistance + " km";
+        document.getElementById('durationResult').textContent = duration + " hrs";
+        document.getElementById('daysResult').textContent = days;
+
+        document.getElementById('simple').textContent =
+            "₹" + calculateTotalBudget(roundedDistance, days, 'simple').toLocaleString('en-IN');
+        document.getElementById('moderate').textContent =
+            "₹" + calculateTotalBudget(roundedDistance, days, 'moderate').toLocaleString('en-IN');
+        document.getElementById('luxury').textContent =
+            "₹" + calculateTotalBudget(roundedDistance, days, 'luxury').toLocaleString('en-IN');
+
+        document.getElementById('results').style.display = "grid";
+        document.getElementById('budgetSection').style.display = "block";
+
+        selectedBudgetType = null;
+        document.querySelectorAll('.budget-card').forEach(c => c.classList.remove('selected'));
+        document.getElementById('selectedBudgetDisplay').classList.remove('show');
+        document.getElementById('continueBtn').disabled = true;
+
+        tripData = {
+            source,
+            destination,
+            startDate,
+            endDate,
+            days,
+            distance: roundedDistance
+        };
+
+        sessionStorage.setItem("tripData", JSON.stringify(tripData));
+    });
+
+    // ================= BUDGET CARD CLICK =================
+    document.querySelectorAll('.budget-card').forEach(card => {
+        card.addEventListener('click', function () {
+            document.querySelectorAll('.budget-card').forEach(c => c.classList.remove('selected'));
+            this.classList.add('selected');
+
+            const budgetType = this.dataset.type;
+            const days = parseInt(document.getElementById('daysResult').textContent);
+            const distanceKm = tripData.distance;
+
+            selectedBudgetType = {
+                type: budgetType,
+                total: calculateTotalBudget(distanceKm, days, budgetType)
+            };
+
+            const names = {
+                simple: "🎒 Simple",
+                moderate: "🏨 Moderate",
+                luxury: "✨ Luxury"
+            };
+
+            document.getElementById('selectedBudgetName').textContent = names[budgetType];
+            document.getElementById('selectedBudgetDisplay').classList.add('show');
+            document.getElementById('continueBtn').disabled = false;
+        });
+    });
+
+    // ================= CONTINUE =================
+    function continuToInterests() {
+        if (!selectedBudgetType) {
+            alert("Select budget");
+            return;
+        }
+
+        const finalTrip = {
+            ...tripData,
+            budgetType: selectedBudgetType.type,
+            budgetAmount: selectedBudgetType.total
+        };
+
+        sessionStorage.setItem("tripData", JSON.stringify(finalTrip));
+        window.location.href = "/select-interests";
+    }
+
+    // ================= GEOLOCATION =================
+    document.getElementById('useLocationBtn').addEventListener('click', () => {
+        const statusEl = document.getElementById('locationStatus');
+        statusEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Detecting your location...';
+        statusEl.className = 'location-status active';
+
+        navigator.geolocation.getCurrentPosition(async (pos) => {
+            const lat = pos.coords.latitude;
+            const lon = pos.coords.longitude;
+
+            // --- REVERSE GEOCODING (Convert coordinates to address) ---
+            try {
+                const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+                const data = await response.json();
+                const address = data.display_name;
+                const city = data.address.city || data.address.town || data.address.village || data.address.county;
+                
+                document.getElementById('source').value = address.split(',').slice(0, 3).join(',');
+                document.getElementById('locationDisplay').textContent = address;
+                statusEl.innerHTML = `<i class="fas fa-check-circle"></i> Detected: ${city || 'Your city'}`;
+            } catch (err) {
+                document.getElementById('source').value = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+                statusEl.innerHTML = '<i class="fas fa-check-circle"></i> Detected (Coordinates)';
+            }
+
+            document.getElementById('coordsDisplay').textContent = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+            
+            map.setView([lat, lon], 13);
+            if (sourceMarker) map.removeLayer(sourceMarker);
+            sourceMarker = L.marker([lat, lon]).addTo(map).bindPopup("Your Location").openPopup();
+        }, (err) => {
+            statusEl.innerHTML = `<i class="fas fa-times-circle"></i> Error: ${err.message}`;
+            statusEl.className = 'location-status error';
+        });
+    });
+
+    window.addEventListener('load', initMap);
+</script>
+
+</body>
+</html>

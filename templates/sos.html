@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Emergency SOS - Travel Mate</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Segoe UI',sans-serif; background:#0d1117; color:#e6edf3; min-height:100vh; }
+
+        nav { background:#161b22; box-shadow:0 4px 15px rgba(0,0,0,0.3); position:sticky; top:0; z-index:100; }
+        nav .container { max-width:1200px; margin:auto; padding:0 20px; display:flex; justify-content:space-between; align-items:center; height:70px; }
+        .logo { font-size:24px; font-weight:700; background:linear-gradient(135deg,#667eea,#764ba2); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; display:flex; gap:8px; align-items:center; text-decoration:none; }
+        .nav-menu { list-style:none; display:flex; gap:30px; }
+        .nav-menu a { text-decoration:none; color:#8b949e; font-weight:500; display:flex; align-items:center; gap:8px; transition:0.3s; }
+        .nav-menu a:hover,.nav-menu a.active { color:#ff4757; }
+        .logout-btn { background:#ff6b6b; color:white; border:none; padding:8px 20px; border-radius:20px; cursor:pointer; font-weight:600; }
+
+        .sos-hero { text-align:center; padding:40px 20px 20px; }
+        .sos-hero h1 { font-size:32px; color:#ff4757; margin-bottom:10px; }
+        .sos-hero p { color:#8b949e; font-size:15px; }
+
+        .sos-btn-wrap { display:flex; justify-content:center; margin:25px 0; }
+        .sos-button {
+            width:160px; height:160px;
+            background:radial-gradient(circle, #ff4757 0%, #c0392b 70%, #8b0000 100%);
+            border-radius:50%; border:none; cursor:pointer;
+            color:white; font-size:32px; font-weight:900;
+            display:flex; align-items:center; justify-content:center;
+            box-shadow:0 0 40px rgba(255,71,87,0.5);
+            animation:pulseRed 2s infinite; transition:0.3s; letter-spacing:4px;
+        }
+        .sos-button:hover { transform:scale(1.1); box-shadow:0 0 60px rgba(255,71,87,0.8); }
+        @keyframes pulseRed {
+            0%,100% { box-shadow:0 0 30px rgba(255,71,87,0.4); }
+            50% { box-shadow:0 0 50px rgba(255,71,87,0.7); }
+        }
+
+        .main { max-width:1100px; margin:auto; padding:0 20px 40px; }
+        .sos-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:20px; margin-top:20px; }
+        .sos-card { background:#161b22; border:1px solid #30363d; border-radius:16px; padding:25px; transition:0.3s; }
+        .sos-card:hover { border-color:#ff4757; transform:translateY(-3px); box-shadow:0 10px 30px rgba(255,71,87,0.1); }
+        .sos-card h3 { font-size:18px; margin-bottom:15px; display:flex; align-items:center; gap:10px; }
+        .sos-card h3 i { color:#ff4757; font-size:22px; }
+
+        .contact-info p { padding:8px 0; border-bottom:1px solid #21262d; font-size:15px; color:#c9d1d9; }
+        .contact-info p strong { color:#8b949e; margin-right:10px; }
+
+        .action-btns { display:flex; flex-wrap:wrap; gap:10px; margin-top:15px; }
+        .action-btn {
+            padding:12px 20px; border-radius:12px; font-weight:600; text-decoration:none;
+            color:white; display:flex; align-items:center; gap:8px; border:none; cursor:pointer;
+            font-size:14px; transition:0.3s; flex:1; justify-content:center; min-width:120px;
+        }
+        .action-btn:hover { transform:translateY(-2px); }
+        .action-btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+        .btn-sms { background:#2980b9; }
+        .btn-whatsapp { background:#25d366; }
+        .btn-location { background:#e67e22; }
+        .btn-copy { background:#9b59b6; }
+
+        .helpline-list { list-style:none; }
+        .helpline-item { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #21262d; }
+        .helpline-item:last-child { border:none; }
+        .helpline-name { font-weight:600; color:#c9d1d9; display:flex; align-items:center; gap:8px; }
+        .helpline-number a { color:#ff4757; font-weight:700; text-decoration:none; font-size:18px; padding:6px 14px; border:2px solid #ff4757; border-radius:10px; transition:0.3s; }
+        .helpline-number a:hover { background:#ff4757; color:white; }
+
+        .tips-list { list-style:none; }
+        .tips-list li { padding:10px 0; border-bottom:1px solid #21262d; font-size:14px; color:#c9d1d9; display:flex; align-items:flex-start; gap:10px; }
+        .tips-list li:last-child { border:none; }
+        .tips-list li i { color:#ff4757; margin-top:3px; flex-shrink:0; }
+
+        .location-status { margin-top:15px; padding:12px; border-radius:10px; background:#21262d; color:#8b949e; text-align:center; font-size:14px; }
+        .location-status.success { background:#0d4429; color:#3fb950; border:1px solid #238636; }
+
+        .share-section textarea { width:100%; padding:12px; background:#0d1117; border:1px solid #30363d; color:#c9d1d9; border-radius:10px; font-size:14px; resize:none; font-family:inherit; }
+
+        .alert-banner {
+            padding:15px 20px; text-align:center; color:white; font-weight:600;
+            display:none; border-radius:12px; margin-bottom:20px; font-size:14px; line-height:1.6;
+        }
+        .alert-banner.show { display:block; animation:fadeIn 0.3s ease; }
+        .alert-banner.success { background:linear-gradient(135deg,#27ae60,#2ecc71); }
+        .alert-banner.error { background:linear-gradient(135deg,#ff4757,#c0392b); }
+        .alert-banner.info { background:linear-gradient(135deg,#2980b9,#3498db); }
+        @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+
+        .sos-log { margin-top:10px; font-size:13px; color:#8b949e; }
+        .sos-log .log-item { padding:8px 12px; background:#0d1117; border-radius:8px; margin-bottom:6px; border-left:3px solid #3fb950; }
+
+        @media (max-width:768px) {
+            .sos-grid { grid-template-columns:1fr; }
+            .sos-button { width:130px; height:130px; font-size:26px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="container">
+        <a href="/" class="logo"><i class="fas fa-paper-plane" style="transform:rotate(-30deg);"></i> Travel<span style="color:#764ba2;">Mate</span></a>
+        <ul class="nav-menu">
+            <li><a href="/home"><i class="fas fa-home"></i>Home</a></li>
+            <li><a href="/plan-trip"><i class="fas fa-map"></i>Plan Trip</a></li>
+            <li><a href="/discover_companions"><i class="fas fa-users"></i>Companions</a></li>
+            <li><a href="/profile"><i class="fas fa-user"></i>Profile</a></li>
+            <li><a href="/sos" class="active"><i class="fas fa-phone"></i>SOS</a></li>
+        </ul>
+        <div class="nav-right">
+            <form method="POST" action="/logout" style="display:inline;">
+                <button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="sos-hero">
+    <h1><i class="fas fa-exclamation-triangle"></i> Emergency SOS</h1>
+    <p>Press the SOS button or use quick actions to send an immediate alert to your emergency contact via WhatsApp</p>
+</div>
+
+<div class="sos-btn-wrap">
+    <button class="sos-button" onclick="sendSOSAlert('general')" title="Press for Emergency SOS">SOS</button>
+</div>
+
+<div class="main">
+    <div class="alert-banner" id="alertBanner"></div>
+
+    <div class="sos-grid">
+
+        <!-- EMERGENCY CONTACT + QUICK ACTIONS -->
+        <div class="sos-card">
+            <h3><i class="fas fa-user-shield"></i> Emergency Contact</h3>
+            <div class="contact-info">
+                <p><strong>Name:</strong> {{ current_user.emergency_contact.name or 'Not set' }}</p>
+                <p><strong>Relation:</strong> {{ current_user.emergency_contact.relation or 'Not set' }}</p>
+                <p><strong>Phone:</strong> {{ current_user.emergency_contact.phone or 'Not set' }}</p>
+            </div>
+
+            {% if current_user.emergency_contact.phone %}
+            <p style="font-size:13px; color:#8b949e; margin:12px 0 5px;">
+                <i class="fas fa-bolt" style="color:#f39c12;"></i> Clicking below will automatically send your location + SOS alert via WhatsApp to your emergency contact
+            </p>
+            <div class="action-btns">
+                <button class="action-btn btn-sms" onclick="sendSOSAlert('sms')" id="btnSms">
+                    <i class="fas fa-comment-dots"></i> Send Alert via SMS
+                </button>
+                <button class="action-btn btn-whatsapp" onclick="sendSOSAlert('whatsapp')" id="btnWa">
+                    <i class="fab fa-whatsapp"></i> Send Alert via WhatsApp
+                </button>
+            </div>
+            <div class="sos-log" id="sosLog"></div>
+            {% else %}
+            <div style="margin-top:15px; padding:12px; background:#3d1f00; border:1px solid #e67e22; border-radius:10px; font-size:13px; color:#f39c12;">
+                <i class="fas fa-info-circle"></i> No emergency contact set. <a href="/profile" style="color:#ff4757; font-weight:600;">Add one in your profile</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- NATIONAL HELPLINES -->
+        <div class="sos-card">
+            <h3><i class="fas fa-headset"></i> National Emergency Helplines</h3>
+            <ul class="helpline-list">
+                <li class="helpline-item"><span class="helpline-name"><i class="fas fa-phone-alt" style="color:#27ae60;"></i> Police</span><span class="helpline-number"><a href="tel:100">100</a></span></li>
+                <li class="helpline-item"><span class="helpline-name"><i class="fas fa-ambulance" style="color:#e74c3c;"></i> Ambulance</span><span class="helpline-number"><a href="tel:108">108</a></span></li>
+                <li class="helpline-item"><span class="helpline-name"><i class="fas fa-fire" style="color:#f39c12;"></i> Fire Brigade</span><span class="helpline-number"><a href="tel:101">101</a></span></li>
+                <li class="helpline-item"><span class="helpline-name"><i class="fas fa-female" style="color:#e84393;"></i> Women Helpline</span><span class="helpline-number"><a href="tel:1091">1091</a></span></li>
+                <li class="helpline-item"><span class="helpline-name"><i class="fas fa-shield-alt" style="color:#3498db;"></i> Emergency (All)</span><span class="helpline-number"><a href="tel:112">112</a></span></li>
+                <li class="helpline-item"><span class="helpline-name"><i class="fas fa-car-crash" style="color:#9b59b6;"></i> Road Accident</span><span class="helpline-number"><a href="tel:1073">1073</a></span></li>
+                <li class="helpline-item"><span class="helpline-name"><i class="fas fa-plane" style="color:#1abc9c;"></i> Tourist Helpline</span><span class="helpline-number"><a href="tel:1363">1363</a></span></li>
+            </ul>
+        </div>
+
+        <!-- SHARE LIVE LOCATION -->
+        <div class="sos-card">
+            <h3><i class="fas fa-map-marker-alt"></i> Share Your Location</h3>
+            <p style="font-size:14px; color:#8b949e; margin-bottom:15px;">Detect and share your live GPS location with your emergency contact.</p>
+            <button class="action-btn btn-location" onclick="getAndShareLocation()" style="width:100%;"><i class="fas fa-crosshairs"></i> Detect My Location</button>
+            <div class="location-status" id="locationStatus"><i class="fas fa-info-circle"></i> Location not detected yet.</div>
+            <div id="shareSection" style="display:none; margin-top:12px;">
+                <textarea id="locationMsg" rows="3" readonly></textarea>
+                <div class="action-btns" style="margin-top:10px;">
+                    <button class="action-btn btn-copy" onclick="copyLocation()"><i class="fas fa-copy"></i> Copy</button>
+                    <a id="waLocationLink" href="#" target="_blank" class="action-btn btn-whatsapp"><i class="fab fa-whatsapp"></i> Send via WhatsApp</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- SAFETY TIPS -->
+        <div class="sos-card">
+            <h3><i class="fas fa-lightbulb"></i> Safety Tips</h3>
+            <ul class="tips-list">
+                <li><i class="fas fa-check-circle"></i> Always share your travel itinerary with a trusted person.</li>
+                <li><i class="fas fa-check-circle"></i> Keep your phone charged and carry a power bank.</li>
+                <li><i class="fas fa-check-circle"></i> Save emergency numbers of local police, hospitals &amp; embassy.</li>
+                <li><i class="fas fa-check-circle"></i> Avoid travelling alone at night in unfamiliar areas.</li>
+                <li><i class="fas fa-check-circle"></i> Keep digital and physical copies of your ID and passport.</li>
+                <li><i class="fas fa-check-circle"></i> Stay aware of your surroundings and trust your instincts.</li>
+                <li><i class="fas fa-check-circle"></i> Register with your country's embassy when travelling abroad.</li>
+            </ul>
+        </div>
+
+    </div>
+</div>
+
+<script>
+let currentLat = null, currentLon = null;
+
+// Silently detect location on page load
+if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+        currentLat = pos.coords.latitude;
+        currentLon = pos.coords.longitude;
+    }, () => {}, { enableHighAccuracy: true, timeout: 5000 });
+}
+
+// ========== MAIN SOS ALERT FUNCTION ==========
+async function sendSOSAlert(type) {
+    const banner = document.getElementById('alertBanner');
+    const logDiv = document.getElementById('sosLog');
+    const btns = document.querySelectorAll('.action-btn');
+    
+    // --- INTENSE VIBRATION ---
+    if ('vibrate' in navigator) {
+        navigator.vibrate([200, 100, 200, 100, 500]); 
+    }
+
+    btns.forEach(b => b.disabled = true);
+
+    banner.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Detecting location & sending SOS alert...';
+    banner.className = 'alert-banner show info';
+
+    // Get fresh GPS location
+    try {
+        const pos = await new Promise((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 5000 });
+        });
+        currentLat = pos.coords.latitude;
+        currentLon = pos.coords.longitude;
+    } catch(e) { /* Location unavailable, continue */ }
+
+    try {
+        const response = await fetch('/send-sos-alert', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type, latitude: currentLat, longitude: currentLon })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            // Show success
+            let statusHtml = `<i class="fas fa-check-circle"></i> ${data.message}`;
+            if (!data.sms_sent && data.sms_error) {
+                statusHtml += `<br><small style="opacity:0.85;">SMS: ${data.sms_error} | Opening WhatsApp instead...</small>`;
+            }
+            banner.innerHTML = statusHtml;
+            banner.className = 'alert-banner show success';
+
+            // Log the alert
+            if (logDiv) {
+                const time = new Date().toLocaleTimeString();
+                logDiv.innerHTML = `<div class="log-item"><i class="fas fa-check" style="color:#3fb950;"></i> ${type.toUpperCase()} alert to ${data.emergency_name} at ${time}</div>` + logDiv.innerHTML;
+            }
+
+            // ===== ALWAYS AUTO-OPEN WHATSAPP =====
+            // This is the primary delivery method - WhatsApp opens with the 
+            // emergency message pre-filled. User just needs to tap "Send".
+            if (data.whatsapp_link) {
+                setTimeout(() => {
+                    window.open(data.whatsapp_link, '_blank');
+                }, 800);
+            }
+        } else {
+            banner.innerHTML = `<i class="fas fa-times-circle"></i> ${data.error}`;
+            banner.className = 'alert-banner show error';
+        }
+    } catch (err) {
+        banner.innerHTML = '<i class="fas fa-times-circle"></i> Network error. Check your connection.';
+        banner.className = 'alert-banner show error';
+    } finally {
+        btns.forEach(b => b.disabled = false);
+        setTimeout(() => banner.classList.remove('show'), 10000);
+    }
+}
+
+// Location detection for manual sharing
+function getAndShareLocation() {
+    const statusEl = document.getElementById('locationStatus');
+    statusEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Detecting...';
+    statusEl.className = 'location-status';
+
+    if (!navigator.geolocation) { statusEl.innerHTML = '<i class="fas fa-times-circle"></i> Geolocation not supported.'; return; }
+
+    navigator.geolocation.getCurrentPosition(
+        (pos) => {
+            currentLat = pos.coords.latitude.toFixed(6);
+            currentLon = pos.coords.longitude.toFixed(6);
+            const mapLink = `https://www.google.com/maps?q=${currentLat},${currentLon}`;
+
+            statusEl.innerHTML = `<i class="fas fa-check-circle"></i> Location: ${currentLat}, ${currentLon}`;
+            statusEl.className = 'location-status success';
+
+            const msg = `SOS EMERGENCY!\nI need help. My location:\n${mapLink}\nCoordinates: ${currentLat}, ${currentLon}`;
+            document.getElementById('locationMsg').value = msg;
+            document.getElementById('shareSection').style.display = 'block';
+            const phone = "{{ current_user.emergency_contact.phone }}";
+            document.getElementById('waLocationLink').href = `https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`;
+        },
+        (err) => { statusEl.innerHTML = `<i class="fas fa-times-circle"></i> ${err.message}`; },
+        { enableHighAccuracy: true, timeout: 10000 }
+    );
+}
+
+function copyLocation() {
+    navigator.clipboard.writeText(document.getElementById('locationMsg').value).then(() => {
+        const banner = document.getElementById('alertBanner');
+        banner.innerHTML = '<i class="fas fa-check-circle"></i> Location copied!';
+        banner.className = 'alert-banner show success';
+        setTimeout(() => banner.classList.remove('show'), 3000);
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Your Interests</title>
+
+    <style>
+        :root {
+            --primary: #208081;
+            --primary-light: #32b8c6;
+            --bg-light: #f5f7fa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .content { padding: 35px; }
+        .trip-summary {
+            background: #eef7f7;
+            border-left: 5px solid var(--primary);
+            padding: 18px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+        }
+
+        .interests-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+        }
+
+        .interest-card {
+            padding: 18px;
+            background: #fff;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            min-height: 120px;
+        }
+
+        .interest-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .interest-card.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .buttons {
+            margin-top: 25px;
+            display: flex;
+            gap: 15px;
+        }
+
+        button {
+            padding: 14px;
+            flex: 1;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-back {
+            background: #eee;
+            color: #333;
+        }
+
+        .btn-generate {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-generate:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🎯 Select Your Interests</h1>
+        <p>Choose what you enjoy most</p>
+    </div>
+
+    <div class="content">
+        <div class="trip-summary">
+            <strong>Trip Summary</strong><br>
+            From: <span id="source"></span> → To: <span id="destination"></span>  
+            <br>Days: <span id="days"></span> | Budget: <span id="budget"></span>
+        </div>
+
+        <h2>Select Interests</h2>
+
+        <div id="interestsGrid" class="interests-grid"></div>
+
+        <div class="buttons">
+            <button class="btn-back" onclick="history.back()">⬅ Back</button>
+            <button class="btn-generate" id="generateBtn" onclick="saveTripAndGenerate()" disabled>
+                Generate Itinerary ✨
+            </button>
+        </div>
+
+        <div id="loading">
+            <h3>⏳ Generating itinerary...</h3>
+        </div>
+    </div>
+</div>
+
+<script>
+
+const INTERESTS = [
+    { name: 'Adventure', icon: '🏔️' },
+    { name: 'Foodie', icon: '🍽️' },
+    { name: 'Culture', icon: '🏛️' },
+    { name: 'History', icon: '📚' },
+    { name: 'Nature', icon: '🌳' },
+    { name: 'Spiritual', icon: '🙏' },
+    { name: 'Photography', icon: '📷' },
+    { name: 'Shopping', icon: '🛍️' },
+    { name: 'Art', icon: '🎨' },
+    { name: 'Sports', icon: '⚽' },
+    { name: 'Temple', icon: '🕌' },
+    { name: 'Beach', icon: '🏖️' },
+    { name: 'Other', icon: '🎪' }
+];
+
+let selectedInterests = [];
+let tripData = {};
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadTripData();
+    renderInterests();
+});
+
+function loadTripData() {
+    tripData = JSON.parse(sessionStorage.getItem('tripData') || "{}");
+
+    document.getElementById("source").textContent = tripData.source;
+    document.getElementById("destination").textContent = tripData.destination;
+    document.getElementById("days").textContent = tripData.days + " days";
+    document.getElementById("budget").textContent = tripData.budgetType;
+}
+
+function renderInterests() {
+    const grid = document.getElementById("interestsGrid");
+    grid.innerHTML = INTERESTS.map(i => `
+        <div class="interest-card" onclick="toggleInterest('${i.name}', this)">
+            <div class="icon">${i.icon}</div>
+            <div>${i.name}</div>
+        </div>
+    `).join('');
+}
+
+function toggleInterest(name, card) {
+    if (selectedInterests.includes(name)) {
+        selectedInterests = selectedInterests.filter(i => i !== name);
+        card.classList.remove("selected");
+    } else {
+        if (selectedInterests.length >= 5) {
+            alert("You can select max 5 interests");
+            return;
+        }
+        selectedInterests.push(name);
+        card.classList.add("selected");
+    }
+
+    document.getElementById("generateBtn").disabled = selectedInterests.length === 0;
+}
+
+async function saveTripAndGenerate() {
+    document.getElementById("loading").style.display = "block";
+
+    // STEP 1: Save Trip to Database
+    const saveResponse = await fetch("/save-trip-plan", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            source: tripData.source,
+            destination: tripData.destination,
+            startDate: tripData.startDate,
+            endDate: tripData.endDate,
+            budgetType: tripData.budgetType,
+            interests: selectedInterests
+        })
+    });
+
+    const saveResult = await saveResponse.json();
+
+    if (!saveResult.success) {
+        alert("Failed to save trip: " + saveResult.error);
+        return;
+    }
+
+    // STEP 2: Generate Itinerary
+    const response = await fetch('/generate-itinerary', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            destination: tripData.destination,
+            days: tripData.days,
+            interests: selectedInterests,
+            user_id: sessionStorage.getItem("userId")
+        })
+    });
+const result = await response.json();
+
+if (result.error) {
+    alert("Itinerary generation failed: " + result.error);
+    return;
+}
+
+// Save itinerary in sessionStorage
+sessionStorage.setItem("generatedItinerary", result.itinerary);
+
+// Redirect directly
+window.location.href = "/itinerary";
+
+    
+}
+
+</script>
+
+</body>
+</html>

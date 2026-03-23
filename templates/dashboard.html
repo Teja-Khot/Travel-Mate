@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Travel Mate</title>
+
+    <!-- PWA Setup -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#6C63FF">
+    <link rel="apple-touch-icon" href="/static/travel_mate_app_icon.png">
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(reg => console.log('Service Worker registered!'))
+                    .catch(err => console.log('Service Worker registration failed:', err));
+            });
+        }
+    </script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        /* ===== NAVBAR ===== */
+        nav {
+            background: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: #666;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 0;
+        }
+
+        .nav-menu a:hover {
+            color: #667eea;
+        }
+
+        .nav-menu a.active {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .nav-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 8px 15px;
+            border-radius: 25px;
+            transition: all 0.3s;
+        }
+
+        .user-profile:hover {
+            background: #f0f0f0;
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .logout-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* ===== WELCOME SECTION ===== */
+        .welcome {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 40px;
+            border-radius: 20px;
+            margin-bottom: 50px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+        }
+
+        .welcome h1 {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        .welcome p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        /* ===== CARDS GRID ===== */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            position: relative;
+        }
+
+        .card:hover .card-image {
+            filter: brightness(0.85);
+        }
+
+        .card-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.7), rgba(118, 75, 162, 0.7));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .card:hover .card-overlay {
+            opacity: 1;
+        }
+
+        .card-icon {
+            font-size: 50px;
+            color: white;
+        }
+
+        .card-body {
+            padding: 30px;
+        }
+
+        .card-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .card-description {
+            color: #666;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .card-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 11px 25px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .card-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        /* ===== STATS SECTION ===== */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.1);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: #999;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            nav .container {
+                flex-wrap: wrap;
+                height: auto;
+                padding: 15px 20px;
+            }
+
+            .nav-menu {
+                gap: 20px;
+                font-size: 13px;
+            }
+
+            .nav-menu a {
+                gap: 4px;
+            }
+
+            .welcome h1 {
+                font-size: 28px;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ===== NAVBAR ===== -->
+    <nav>
+        <div class="container">
+            <a href="/" class="logo">
+                <i class="fas fa-paper-plane" style="transform:rotate(-30deg);"></i> Travel<span
+                    style="color:#764ba2;">Mate</span>
+            </a>
+
+            <ul class="nav-menu">
+                <li><a href="/home" class="active"><i class="fas fa-home"></i>Home</a></li>
+                <li><a href="/plan-trip"><i class="fas fa-map"></i>Plan Trip</a></li>
+                <li><a href="/discover_companions"><i class="fas fa-users"></i>Companions</a></li>
+                <li><a href="/profile"><i class="fas fa-user"></i>Profile</a></li>
+                <li><a href="/sos"><i class="fas fa-phone"></i>SOS</a></li>
+            </ul>
+
+            <div class="nav-right">
+                <div class="user-profile">
+                    <div class="user-avatar">{{ current_user.name[0] if current_user else 'U' }}</div>
+                    <span>{{ current_user.name if current_user else 'User' }}</span>
+                </div>
+                <form method="POST" action="/logout" style="display: inline;">
+                    <button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+    {% if warning %}
+    <div style="background:#fff3cd;padding:12px;border-radius:8px;">
+        ⚠️ {{ warning }}
+    </div>
+    {% endif %}
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="main">
+        <!-- ===== WELCOME SECTION ===== -->
+        <div class="welcome">
+            <h1>Welcome back, {{ current_user.name if current_user else 'Traveler' }}! 🎉</h1>
+            <p>Ready for your next adventure? Let's plan an amazing trip together!</p>
+        </div>
+
+        <!-- ===== CARDS GRID ===== -->
+        <div class="cards-grid">
+
+            <!-- PLAN TRIP CARD -->
+            <div class="card">
+                <div style="position: relative; height: 200px;">
+                    <img src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=500&h=300&fit=crop"
+                        alt="Plan Trip" class="card-image">
+                    <div class="card-overlay">
+                        <div class="card-icon">
+                            <i class="fas fa-map-marked-alt"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">Plan Your Trip</h3>
+                    <p class="card-description">
+                        Enter your source, destination, and let us calculate the distance and budget estimates for your
+                        perfect journey!
+                    </p>
+                    <a href="/plan-trip" class="card-button">
+                        <i class="fas fa-arrow-right"></i> Start Planning
+                    </a>
+                </div>
+            </div>
+
+            <!-- FIND COMPANIONS CARD -->
+            <div class="card">
+                <div style="position: relative; height: 200px;">
+                    <img src="https://images.unsplash.com/photo-1527631746610-bca00a040d60?w=900&h=600&fit=crop"
+                        alt="Companions" class="card-image">
+
+                    <div class="card-overlay">
+                        <div class="card-icon">
+                            <i class="fas fa-people-arrows"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">Find Companions</h3>
+                    <p class="card-description">
+                        Discover amazing travelers going to the same destination with matching interests!
+                    </p>
+                    <a href="/discover_companions" class="card-button">
+                        <i class="fas fa-arrow-right"></i> Explore Now
+                    </a>
+                </div>
+            </div>
+
+            <!-- MESSAGING CARD -->
+            <div class="card">
+                <div style="position: relative; height: 200px;">
+                    <img src="https://images.unsplash.com/photo-1529333166437-7750a6dd5a70?w=900&h=600&fit=crop"
+                        alt="Messages" class="card-image">
+
+                    <div class="card-overlay">
+                        <div class="card-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">Messages</h3>
+                    <p class="card-description">
+                        Chat directly with travel companions and plan your adventure together seamlessly!
+                    </p>
+                    <a href="/my-chats" class="card-button">
+                        <i class="fas fa-arrow-right"></i> Open Chats
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ===== STATS SECTION ===== -->
+        <div style="margin-top: 50px;">
+            <h2 style="margin-bottom: 30px; color: #333;">Your Activity</h2>
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number">{{ pending_requests if pending_requests else '0' }}</div>
+                    <div class="stat-label">Pending Requests</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ total_companions if total_companions else '0' }}</div>
+                    <div class="stat-label">Travelers Nearby</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ active_chats if active_chats else '0' }}</div>
+                    <div class="stat-label">Active Chats</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ upcoming_trips if upcoming_trips else '0' }}</div>
+                    <div class="stat-label">Upcoming Trips</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

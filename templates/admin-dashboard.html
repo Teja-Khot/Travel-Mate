@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard - Travel Mate</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#f5f7fa,#eef1ff);
+}
+
+/* NAVBAR */
+nav {
+    background: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+nav .container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 0 20px;
+    height: 70px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 700;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.nav-links a {
+    margin-left: 25px;
+    text-decoration: none;
+    font-weight: 600;
+    color: #555;
+}
+
+.nav-links a:hover {
+    color: #667eea;
+}
+
+/* MAIN */
+.container-main {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.title {
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+/* USER TABLE */
+.table-box {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(102,126,234,0.15);
+    overflow: hidden;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    color: white;
+    padding: 14px;
+    text-align: left;
+}
+
+td {
+    padding: 14px;
+    border-bottom: 1px solid #eee;
+}
+
+tr:hover {
+    background: #f5f7ff;
+}
+
+.badge-warning {
+    background: #facc15;
+    color: #92400e;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.badge-ok {
+    background: #22c55e;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav>
+    <div class="container">
+        <div class="logo"><i class="fas fa-paper-plane" style="transform:rotate(-30deg); margin-right:8px; -webkit-text-fill-color:#667eea;"></i>Travel<span style="-webkit-text-fill-color:#764ba2;">Mate</span> – Admin</div>
+        <div class="nav-links">
+            <a href="/admin/dashboard">Dashboard</a>
+            <a href="/admin/reports">Reports</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container-main">
+
+    <div class="title">📊 Admin Dashboard</div>
+
+    <div class="table-box">
+        <table>
+            <tr>
+                <th>User Name</th>
+                <th>Email</th>
+                <th>Destination</th>
+                <th>Dates</th>
+                <th>Status</th>
+            </tr>
+
+            {% for u in users %}
+            <tr>
+                <td>{{ u.name }}</td>
+                <td>{{ u.email }}</td>
+
+                <td>
+                    {{ u.latest_trip.destination if u.latest_trip else "No Trip" }}
+                </td>
+
+                <td>
+                    {% if u.latest_trip %}
+                        {{ u.latest_trip.startDate }} → {{ u.latest_trip.endDate }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if u.warning and u.warning.active %}
+                        <span class="badge-warning">⚠ Warning</span>
+                    {% else %}
+                        <span class="badge-ok">Active</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>
